@@ -1,12 +1,17 @@
 import { initializeApp } from 'firebase/app';
-import { GoogleAuthProvider, getAuth, signInWithPopup, signOut } from 'firebase/auth';
+import { getAuth, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
+import { resolveLoginEmail } from './domain';
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
-const googleProvider = new GoogleAuthProvider();
+
+export async function signInWithSocializor(email: string, password: string) {
+  const firebaseEmail = resolveLoginEmail(email);
+  return signInWithEmailAndPassword(auth, firebaseEmail, password);
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -71,10 +76,6 @@ async function testConnection() {
 }
 
 void testConnection();
-
-export async function signInWithGoogle() {
-  return signInWithPopup(auth, googleProvider);
-}
 
 export async function signOutUser() {
   return signOut(auth);

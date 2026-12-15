@@ -33,7 +33,7 @@ import {
   db,
   handleFirestoreError,
   OperationType,
-  signInWithGoogle,
+  signInWithSocializor,
   signOutUser,
 } from './lib/firebase.ts';
 import type {
@@ -634,10 +634,17 @@ export default function App() {
   }
 
   async function handleSignIn() {
+    const email = window.prompt('Enter your Socializor account email (name@socializor.xyz)');
+    if (!email || !email.toLowerCase().endsWith('@socializor.xyz')) {
+      alert('Please use a valid Socializor account (name@socializor.xyz)');
+      return;
+    }
+    const password = window.prompt('Enter your password');
+    if (!password) return;
     try {
-      await signInWithGoogle();
-    } catch {
-      // Popup closed by user
+      await signInWithSocializor(email, password);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Login failed');
     }
   }
 
